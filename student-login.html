@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-GIMAS PKS — Student Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, #001a33, #000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .login-box {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 18px;
+      padding: 40px 45px;
+      width: 100%;
+      max-width: 380px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      text-align: center;
+      animation: fadeIn 1s ease-in-out forwards;
+    }
+
+    .login-box img {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      margin-bottom: 18px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.35);
+      animation: spinSlow 18s linear infinite;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      font-weight: 600;
+      font-size: 1.3rem;
+      background: linear-gradient(90deg,#00bfff,#1e90ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input::placeholder { color: #ccc; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #1e90ff, #007bff);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg,#007bff,#1e90ff);
+      transform: translateY(-2px);
+    }
+
+    p {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+
+    a {
+      color: #00bfff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    #msg {
+      color: #ffcccb;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg);}
+      to { transform: rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <img src="logoEgimas.png" alt="PKS Logo" />
+    <h2>Student Login</h2>
+
+    <input type="email" id="email" placeholder="Student Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button id="btnLogin">Login</button>
+    <p id="msg"></p>
+    <p>No account? <a href="student-register.html">Register here</a></p>
+    <p><a href="role.html">⬅ Back to Main Page</a></p>
+  </div>
+
+  <script type="module" src="js/firebase.js"></script>
+  <script type="module" src="js/script-student-login.js"></script>
+</body>
+</html>

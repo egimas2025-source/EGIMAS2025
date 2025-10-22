@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-GIMAS PKS — Main Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top left, rgba(0,0,40,0.9), rgba(0,0,0,0.9)),
+                  url('https://poliku.edu.my/images/gallery/PKS_Aerial_View.jpg') center/cover no-repeat fixed;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+      position: relative;
+    }
+
+    canvas#bgAnim {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .role-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 18px;
+      padding: 45px 55px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1.2s ease-in-out forwards;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-weight: 400;
+      font-size: 1.05rem;
+      color: #ddd;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: .5px;
+      transition: all .25s ease;
+      animation: fadeInUp 1s ease-out forwards;
+      box-shadow: 0 0 10px rgba(0,0,0,.4);
+    }
+
+    .btn.student {
+      background: linear-gradient(90deg, #1e90ff, #007bff);
+      animation-delay: 0.6s;
+    }
+    .btn.student:hover {
+      background: linear-gradient(90deg, #007bff, #1e90ff);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 12px rgba(30,144,255,0.6);
+    }
+
+    .btn.lecturer {
+      background: linear-gradient(90deg, #28a745, #1f8b37);
+      animation-delay: 0.8s;
+    }
+    .btn.lecturer:hover {
+      background: linear-gradient(90deg, #1f8b37, #28a745);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 12px rgba(40,167,69,0.6);
+    }
+
+    footer {
+      position: absolute;
+      bottom: 15px;
+      font-size: 0.85rem;
+      color: #ccc;
+      text-align: center;
+      animation: fadeIn 2s ease-in forwards;
+      z-index: 2;
+    }
+
+    .logo {
+      width: 300px;
+      height: auto;
+      margin-bottom: 18px;
+      background: transparent;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .role-box { width: 85%; padding: 35px 25px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgAnim"></canvas>
+
+  <img class="logo" src="logoEgimas.png" alt="E-GIMAS Logo"/>
+
+  <div class="role-box">
+    <h1>E-GIMAS PKS</h1>
+    <h2>Geomatics Equipment Inventory & Borrowing System</h2>
+    <button class="btn student" onclick="location.href='student-login.html'">🎓 Login as Student</button>
+    <button class="btn lecturer" onclick="location.href='login.html'">👨‍🏫 Login as Lecturer</button>
+  </div>
+
+  <footer>Politeknik Kuching Sarawak © 2025 &nbsp; | &nbsp; E-GIMAS v2.0</footer>
+
+  <script>
+    const canvas = document.getElementById('bgAnim');
+    const ctx = canvas.getContext('2d');
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    const dots = [];
+    for (let i = 0; i < 40; i++) {
+      dots.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 3 + 2,
+        dx: (Math.random() - 0.5) * 0.6,
+        dy: (Math.random() - 0.5) * 0.6,
+        o: Math.random() * 0.5 + 0.3
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dots.forEach(d => {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(173,216,255,${d.o})`;
+        ctx.fill();
+        d.x += d.dx;
+        d.y += d.dy;
+        if (d.x < 0 || d.x > innerWidth) d.dx *= -1;
+        if (d.y < 0 || d.y > innerHeight) d.dy *= -1;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    window.addEventListener('resize', () => {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    });
+  </script>
+</body>
+</html>

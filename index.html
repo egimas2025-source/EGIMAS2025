@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-GIMAS — Student</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <h2>E-GIMAS Student</h2>
+      <button class="active" data-section="instruments">🧰 Instrument List</button>
+      <button data-section="profile">👤 Profile & Borrowing</button>
+      <button id="btnLogout">🚪 Logout</button>
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="main">
+      <!-- ===== Instrument List ===== -->
+      <section id="instrumentsSection">
+        <header>
+          <h1>Workshop Instrument List</h1>
+        </header>
+
+        <div class="topbar">
+          <div id="count">Total Models: 0</div>
+          <div class="chips" id="chips">
+            <button class="chip active" data-cat="all">All</button>
+            <button class="chip" data-cat="total">Total Station</button>
+            <button class="chip" data-cat="gps">Geodetic GPS</button>
+            <button class="chip" data-cat="auto">Automatic Level</button>
+            <button class="chip" data-cat="theo">Digital Theodolite</button>
+            <button class="chip" data-cat="aksesori">Accessories</button>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <aside class="panel list-panel">
+            <input id="search" class="search" placeholder="Search name / model..." />
+            <ul id="itemList" class="item-list"></ul>
+          </aside>
+          <section class="panel detail-panel">
+            <h2 id="itemName" class="detail-title">Select an instrument to view details</h2>
+            <div id="itemDetails" class="detail-body"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===== PROFILE & BORROWING ===== -->
+      <section id="profileSection" style="display:none;">
+        <div class="profile-card glass">
+          <h2>Student Profile</h2>
+          <div id="profileInfo" class="profile-info">Loading profile...</div>
+        </div>
+
+        <div class="borrow-card glass">
+          <h2>Borrowed Instruments List</h2>
+          <div class="table-wrapper">
+            <table id="tblBorrow">
+              <thead>
+                <tr>
+                  <th>Instrument Name</th>
+                  <th>Borrow Date</th>
+                  <th>Return Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="5">No borrowing records.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="msg" class="status-msg"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= BORROWING MODAL ================= -->
+  <div class="modal" id="borrowModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Borrowing Request</h3>
+        <button class="btn" id="closeBorrow">Close</button>
+      </div>
+
+      <div class="form-grid">
+        <div><label>Student Name</label><input id="b_name"></div>
+        <div><label>Student ID</label><input id="b_id"></div>
+        <div><label>Student Email</label><input id="b_email" type="email"></div>
+        <div><label>Borrow Date</label><input id="b_borrow" type="date"></div>
+        <div><label>Return Date</label><input id="b_return" type="date"></div>
+        <div class="full"><label>Notes</label><input id="b_notes" placeholder="(Optional)"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn primary" id="btnSubmitBorrow">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notif" class="notif"></div>
+
+  <!-- Firebase & Script -->
+  <script type="module" src="js/firebase.js"></script>
+  <script type="module" src="js/script-student.js"></script>
+</body>
+</html>

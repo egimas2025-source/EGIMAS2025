@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-GIMAS PKS — Lecturer Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    body {
+      background: url("https://www.poliku.edu.my/wp-content/uploads/2023/10/politeknik-kuching.jpg") no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      display: flex;
+      min-height: 100vh;
+      margin: 0;
+      backdrop-filter: blur(3px);
+    }
+    .sidebar {
+      width: 240px;
+      background: rgba(0,0,0,0.45);
+      border-right: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      display: flex; flex-direction: column;
+      padding: 20px;
+      z-index: 10;
+    }
+    .sidebar h2 { text-align:center; font-size:1.4rem; color:#bde0ff; margin-bottom:25px; }
+    .sidebar button {
+      border:none; background:transparent; color:#fff;
+      text-align:left; padding:12px 16px; border-radius:8px;
+      margin-bottom:6px; cursor:pointer; transition:0.2s;
+    }
+    .sidebar button:hover, .sidebar button.active { background:rgba(255,255,255,0.2); }
+    .main { flex:1; padding:25px; overflow-y:auto; position:relative; z-index:1; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:16px; margin-bottom:25px;
+    }
+    .card {
+      background:rgba(255,255,255,0.15);
+      border-radius:12px; padding:16px; text-align:center;
+      backdrop-filter:blur(8px);
+      box-shadow:0 5px 20px rgba(0,0,0,0.3);
+    }
+    .card h3 { margin:8px 0; font-size:1rem; color:#cde2ff; }
+    .card .num { font-size:2rem; font-weight:700; }
+
+    table {
+      width:100%; border-collapse:collapse;
+      background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;
+    }
+    th,td { padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left; }
+    th { background:rgba(255,255,255,0.15); color:#bcdcff; }
+
+    .btn {
+      border:none; padding:8px 12px; border-radius:8px;
+      color:#fff; font-weight:600; cursor:pointer; transition:0.2s;
+    }
+    .btn.primary { background:#1e90ff; }
+    .btn.success { background:#28a745; }
+    .btn.danger  { background:#dc3545; }
+
+    .notif {
+      position:fixed; right:20px; top:90px;
+      background:#1e90ff; color:#fff; padding:10px 14px;
+      border-radius:10px; display:none; z-index:1000;
+      box-shadow:0 4px 10px rgba(0,0,0,0.3);
+      pointer-events:none;
+    }
+
+    #modal, #kelasModal {
+      display:none; position:fixed; inset:0;
+      justify-content:center; align-items:center;
+      background:rgba(0,0,0,0.6);
+      z-index:9999;
+      pointer-events:none;
+      opacity:0;
+      transition:opacity .25s ease-in-out;
+    }
+    #modal.show, #kelasModal.show {
+      display:flex;
+      pointer-events:auto;
+      opacity:1;
+    }
+    .modal-card {
+      background:#fff; color:#000;
+      padding:20px 25px; border-radius:10px;
+      width:100%; max-width:650px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+      animation:popIn .25s ease;
+    }
+    @keyframes popIn {
+      from {transform:scale(.9); opacity:0;}
+      to {transform:scale(1); opacity:1;}
+    }
+    .form-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px 15px;
+    }
+    .form-grid label { font-weight:600; display:block; margin-bottom:4px; }
+    .full { grid-column:1 / -1; }
+    #kelasModal input[type="checkbox"] {
+      pointer-events:auto !important;
+      cursor:pointer;
+      transform:scale(1.2);
+      accent-color:#1e90ff;
+    }
+
+    /* Dropdown kategori */
+    #categoryFilter {
+      margin-bottom:15px;
+      padding:8px 12px;
+      border:none;
+      border-radius:8px;
+      background:rgba(255,255,255,0.2);
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2>E-GIMAS</h2>
+    <button class="active" data-section="dashboard">🏠 Dashboard</button>
+    <button data-section="instruments">🧰 Manage Instruments</button>
+    <button data-section="profile">👤 Lecturer Profile</button>
+    <button id="btnLogout">🚪 Logout</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header>
+      <h1>Lecturer Dashboard</h1>
+      <p id="lecturerEmail"></p>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="dashboardSection">
+      <div class="stats">
+        <div class="card"><div class="num" id="totalInstruments">0</div><h3>Total Instruments</h3></div>
+        <div class="card"><div class="num" id="activeRequests">0</div><h3>Pending Requests</h3></div>
+        <div class="card"><div class="num" id="approvedRequests">0</div><h3>Approved Loans</h3></div>
+      </div>
+    </section>
+
+    <!-- Manage Instruments -->
+    <section id="instrumentsSection" style="display:none;">
+      <h2>Instrument List</h2>
+
+      <!-- 🔽 Dropdown kategori -->
+      <label><b>Pilih Kategori:</b></label><br>
+      <select id="categoryFilter">
+        <option value="all">-- Semua Kategori --</option>
+        <option value="total">Total Station</option>
+        <option value="gps">Geodetic GPS</option>
+        <option value="auto">Automatic Level</option>
+        <option value="theo">Digital Theodolite</option>
+        <option value="aksesori">Accessory</option>
+        <option value="others">Others</option>
+      </select>
+
+      <button id="btnAdd" class="btn primary" style="margin-bottom:10px;">Add Instrument</button>
+
+      <table id="tblInstruments">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Quantity</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Lecturer Profile -->
+    <section id="profileSection" style="display:none;">
+      <h2>Lecturer Profile</h2>
+      <div class="card" style="max-width:500px;margin-bottom:20px;text-align:left;">
+        <p><b>Email:</b> <span id="lecturerEmailProfile"></span></p>
+        <p><b>Classes Taught:</b></p>
+        <ul id="lecturerClasses"></ul>
+        <button id="btnManageClasses" class="btn primary">Manage Classes</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification -->
+  <div id="notif" class="notif"></div>
+
+  <!-- Modal Instrument -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="formTitle">Add Instrument</h3>
+        <button id="btnClose" class="btn">Close</button>
+      </div>
+      <div class="form-grid">
+        <div class="full"><label>Instrument Name</label><input id="i_name" type="text"></div>
+        <div><label>Brand</label><input id="i_brand" type="text"></div>
+        <div><label>Model</label><input id="i_model" type="text"></div>
+        <div><label>Quantity</label><input id="i_qty" type="number" value="1"></div>
+        <div><label>Category</label>
+          <select id="i_cat">
+            <option value="total">Total Station</option>
+            <option value="gps">Geodetic GPS</option>
+            <option value="auto">Automatic Level</option>
+            <option value="theo">Digital Theodolite</option>
+            <option value="aksesori">Accessory</option>
+          </select>
+        </div>
+        <div><label>Location</label><input id="i_loc" type="text"></div>
+        <div><label>Status</label>
+          <select id="i_status">
+            <option>Good</option><option>Maintenance</option><option>Damaged</option><option>Inactive</option>
+          </select>
+        </div>
+        <div><label>Calibration Date</label><input id="i_calib" type="date"></div>
+        <div class="full">
+          <label>Image (PNG/JPG)</label>
+          <input type="file" id="i_image" accept="image/png,image/jpeg">
+          <img id="preview" style="width:130px;margin-top:8px;display:none;border-radius:8px;">
+        </div>
+        <div class="full"><label>Notes</label><input id="i_notes" type="text"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancel" class="btn">Exit</button>
+        <button id="btnDelete" class="btn danger" style="display:none">Delete</button>
+        <button id="btnSave" class="btn primary">Save</button>
+        <button id="btnSendCalib" class="btn success" style="display:none">Send Calibration Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Classes Modal -->
+  <div class="modal" id="kelasModal">
+    <div class="modal-card" style="max-width:520px">
+      <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3>Manage Taught Classes</h3>
+        <button id="closeKelas" class="btn">Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="kelasList"></div>
+      <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button id="saveKelas" class="btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAILJS -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>(function(){emailjs.init("BajKM63CALNuFMykU");})();</script>
+
+  <!-- Firebase + JS -->
+  <script type="module" src="js/firebase.js"></script>
+  <script type="module" src="js/script-lecturer.js"></script>
+</body>
+</html>
